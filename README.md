@@ -83,3 +83,11 @@ final cross-scenario comparison.
 | No tariffs | 2,398.38 | Chile, China, Korea, Japan |
 
 Eliminating tariffs saves 217.7 M USD (8.3%) and restructures the network.
+
+## Authors
+
+- Nadia Yasic — [n.yasicdelgado@uandresbello.edu](mailto:n.yasicdelgado@uandresbello.edu)
+- Mirko Mol — [m.molmorales@uandresbello.edu](mailto:m.molmorales@uandresbello.edu)
+- Gonzalo Cayunao-Erices — [g.cayunaoerices@uandresbello.edu](mailto:g.cayunaoerices@uandresbello.edu)
+
+Universidad Andrés Bello, Santiago, Chile.
