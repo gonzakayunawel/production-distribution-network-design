@@ -1,0 +1,875 @@
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% Paquetes
+% ------------------------------------------------------------
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+% ------------------------------------------------------------
+% Datos del documento
+% ------------------------------------------------------------
+\title{\textbf{Diseño óptimo de la red de producción y distribución}\\
+\large Estudio de Caso: Seaweedexim Company}
+\author{
+Yasic, Nadia$^{\dag}$, Mol, Mirko$^{\ast}$, Cayunao-Erices, Gonzalo$^{\dag}$\\
+{\scriptsize Universidad Andrés Bello, Santiago, RM, Chile}\\
+{\scriptsize
+$^{\dag}$\url{n.yasicdelgado@uandresbello.edu},
+$^{\ast}$\url{m.molmorales@uandresbello.edu},
+$^{\dag}$\url{g.cayunaoerices@uandresbello.edu}}
+}
+\date{Junio 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Se formula un modelo de programación lineal entera mixta (MILP) para diseñar la red óptima de producción y distribución de Seaweedexim Company, procesadora de algas marinas con operaciones en seis países. El modelo determina simultáneamente qué plantas operar, qué líneas producto-planta mantener activas y cómo asignar la producción de tres productos ---Fertilexum, Beautylexquim y Healthmixerium--- a seis mercados regionales, minimizando el costo anual total que incluye costos fijos, variables, transporte y aranceles de importación. El problema se resuelve hasta optimalidad certificada con Gurobi~13.0.2. En el escenario base, la red óptima cierra la planta de México y opera con 13 líneas activas a un costo de 2.616,09~M~USD. Al eliminar los aranceles, se cierra adicionalmente España, la red se concentra en 4 plantas y 6 líneas activas, y el costo se reduce a 2.398,38~M~USD, lo que representa un ahorro del 8,32\%. Los resultados confirman que la política arancelaria es un determinante estructural del diseño de la cadena de suministro.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------
+\section{Introducción}
+
+Seaweedexim Company es una empresa procesadora de algas marinas que produce insumos para fertilizantes, cosméticos y medicamentos naturales. La compañía enfrenta un aumento de costos y capacidad excedente en algunas plantas, por lo que requiere rediseñar su red de producción y distribución con el objetivo de reducir el costo anual total.
+
+El estudio considera tres productos:
+\begin{itemize}
+    \item \textbf{Fertilexum}: fertilizante para plantas.
+    \item \textbf{Beautylexquim}: materia prima para la producción de cosméticos.
+    \item \textbf{Healthmixerium}: insumo para medicamentos naturales.
+\end{itemize}
+
+El objetivo del análisis es formular un modelo de programación lineal entera mixta que permita:
+\begin{enumerate}
+    \item Diseñar la red óptima de producción y distribución.
+    \item Determinar si conviene cerrar alguna planta.
+    \item Determinar si conviene cerrar alguna línea producto-planta.
+    \item Calcular el costo anual de la configuración óptima, incluyendo derechos de importación.
+    \item Evaluar el escenario alternativo en que los aranceles de importación se reducen a 0\% en todas las regiones.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Conjuntos del modelo}
+
+Se definen los siguientes conjuntos:
+
+\[
+I = \{\text{Chile, España, China, Corea, Japón, México}\}
+\]
+
+\[
+P = \{\text{Fertilexum, Beautylexquim, Healthmixerium}\}
+\]
+
+\[
+R = \{\text{América Latina, Europa, Asia 01, Asia 02, Japón, América del Norte}\}
+\]
+
+donde:
+\begin{itemize}
+    \item $i \in I$ representa una planta.
+    \item $p \in P$ representa un producto.
+    \item $r \in R$ representa una región de demanda.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Datos del caso}
+
+\subsection{Demanda por región}
+
+La Tabla \ref{tab:demanda} muestra la demanda anual de cada producto por región, expresada en millones de kilogramos.
+
+\begin{table}[H]
+\centering
+\caption{Demanda por región, año 2026, en millones de kg}
+\label{tab:demanda}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Región} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} \\
+\midrule
+América Latina      & 10,9 & 16,2 & 12,1 \\
+Europa              & 5,7  & 16,8 & 7,8  \\
+Asia 01             & 6,6  & 11,5 & 7,6  \\
+Asia 02             & 6,0  & 15,3 & 13,2 \\
+Japón               & 16,3 & 2,9  & 19,9 \\
+América del Norte   & 14,0 & 1,9  & 20,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Capacidad por planta}
+
+La Tabla \ref{tab:capacidad} presenta la capacidad total de cada planta y la producción histórica por producto.
+
+\begin{table}[H]
+\centering
+\caption{Capacidad por planta y producción histórica, en millones de kg}
+\label{tab:capacidad}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planta} & \textbf{Capacidad} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} \\
+\midrule
+Chile   & 60 & 10,2 & 4,8  & 7,2  \\
+España  & 32 & 11,4 & 9,7  & 8,9  \\
+China   & 60 & 8,4  & 10,2 & 4,3  \\
+Corea   & 33 & 9,2  & 5,6  & 15,2 \\
+Japón   & 66 & 19,2 & 10,9 & 19,7 \\
+México  & 67 & 19,8 & 19,6 & 7,8  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Costos fijos}
+
+La Tabla \ref{tab:costos_fijos} muestra los costos fijos anuales de planta y los costos fijos asociados a mantener activa la capacidad de producir cada producto.
+
+\begin{table}[H]
+\centering
+\caption{Costos fijos, en millones de US\$}
+\label{tab:costos_fijos}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planta} & \textbf{Costo fijo planta} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} \\
+\midrule
+Chile   & 40,9 & 6,1  & 6,4  & 7,2 \\
+España  & 33,0 & 5,9  & 10,5 & 9,6 \\
+China   & 39,9 & 9,9  & 8,6  & 3,7 \\
+Corea   & 29,6 & 3,8  & 7,5  & 5,5 \\
+Japón   & 28,2 & 10,5 & 8,7  & 8,9 \\
+México  & 22,2 & 8,7  & 2,3  & 9,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Costos variables de producción}
+
+La Tabla \ref{tab:costos_variables} presenta los costos variables unitarios, separados en materia prima y costo de producción.
+
+\begin{longtable}{llccc}
+\caption{Costos variables por planta y producto, en US\$/kg}
+\label{tab:costos_variables}\\
+\toprule
+\textbf{Planta} & \textbf{Producto} & \textbf{Materia prima} & \textbf{Producción} & \textbf{Total variable} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Planta} & \textbf{Producto} & \textbf{Materia prima} & \textbf{Producción} & \textbf{Total variable} \\
+\midrule
+\endhead
+
+Chile  & Fertilexum      & 2,0 & 6,6  & 8,6  \\
+Chile  & Beautylexquim   & 2,6 & 8,1  & 10,7 \\
+Chile  & Healthmixerium  & 2,1 & 9,0  & 11,1 \\
+España & Fertilexum      & 2,1 & 6,8  & 8,9  \\
+España & Beautylexquim   & 3,3 & 10,4 & 13,7 \\
+España & Healthmixerium  & 3,6 & 9,5  & 13,1 \\
+China  & Fertilexum      & 2,3 & 6,3  & 8,6  \\
+China  & Beautylexquim   & 2,2 & 9,3  & 11,5 \\
+China  & Healthmixerium  & 3,3 & 8,3  & 11,6 \\
+Corea  & Fertilexum      & 2,4 & 6,4  & 8,8  \\
+Corea  & Beautylexquim   & 3,0 & 7,3  & 10,3 \\
+Corea  & Healthmixerium  & 2,5 & 8,6  & 11,1 \\
+Japón  & Fertilexum      & 2,3 & 5,5  & 7,8  \\
+Japón  & Beautylexquim   & 2,5 & 7,9  & 10,4 \\
+Japón  & Healthmixerium  & 3,5 & 8,7  & 12,2 \\
+México & Fertilexum      & 3,6 & 7,2  & 10,8 \\
+México & Beautylexquim   & 2,7 & 11,0 & 13,7 \\
+México & Healthmixerium  & 3,8 & 10,7 & 14,5 \\
+\bottomrule
+\end{longtable}
+
+\subsection{Costos de transporte}
+
+La Tabla \ref{tab:transporte} muestra el costo unitario de transporte desde cada planta hacia cada región.
+
+\begin{table}[H]
+\centering
+\caption{Costo de transporte, en US\$/kg}
+\label{tab:transporte}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Planta} & \textbf{América Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{América del Norte} \\
+\midrule
+Chile   & 0,87 & 0,70 & 0,17 & 0,73 & 0,56 & 0,13 \\
+España  & 0,35 & 0,79 & 0,37 & 0,47 & 0,24 & 0,37 \\
+China   & 0,70 & 0,27 & 0,59 & 0,53 & 0,20 & 0,44 \\
+Corea   & 0,90 & 0,24 & 0,11 & 0,46 & 0,48 & 0,44 \\
+Japón   & 0,75 & 0,71 & 0,39 & 0,16 & 0,62 & 0,87 \\
+México  & 0,43 & 0,42 & 0,83 & 0,49 & 0,40 & 0,68 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Aranceles de importación}
+
+La Tabla \ref{tab:aranceles} muestra los derechos de importación aplicados en cada región. Para la formulación del modelo, los aranceles se aplican en destino y sólo sobre los costos variables de materia prima, producción y transporte. No se aplican sobre los costos fijos.
+
+\begin{table}[H]
+\centering
+\caption{Aranceles de importación por región}
+\label{tab:aranceles}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+ & \textbf{América Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{América del Norte} \\
+\midrule
+\textbf{Tarifa} & 51,4\% & 46,4\% & 9,7\% & 17,7\% & 27,8\% & 5,5\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Parámetros de cierre}
+
+Los parámetros asociados al ahorro por cierre son:
+
+\[
+\alpha = 80\%
+\]
+\[
+\beta = 30\%
+\]
+
+donde $\alpha$ representa el porcentaje de costo fijo anual de planta que se ahorra al cerrar una planta, y $\beta$ representa el porcentaje de costo fijo de producto que se ahorra al cerrar una línea producto-planta.
+
+% ------------------------------------------------------------
+\section{Supuestos de modelación}
+
+Para formular el modelo se consideran los siguientes supuestos:
+
+\begin{enumerate}
+    \item Todas las plantas pueden producir los tres productos.
+    \item La capacidad de cada planta se puede asignar libremente entre los productos.
+    \item Toda la demanda regional debe ser satisfecha.
+    \item No se permite inventario, faltantes ni demanda insatisfecha.
+    \item Los costos variables son proporcionales a la cantidad producida y enviada.
+    \item Los aranceles aplican sólo cuando la planta no pertenece a la misma región de destino. La correspondencia planta-región se detalla en el Apéndice~\ref{sec:archivos}.
+    \item Los aranceles se aplican sobre materia prima, costo de producción y transporte, pero no sobre costos fijos.
+    \item Si una planta se cierra, se ahorra $\alpha$ del costo fijo anual de planta, pero se mantiene $(1-\alpha)$ como costo residual de cierre.
+    \item Si una línea producto-planta se cierra, se ahorra $\beta$ del costo fijo asociado a ese producto, pero se mantiene $(1-\beta)$ como costo residual.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Parámetros del modelo}
+
+\begin{table}[H]
+\centering
+\caption{Parámetros de la formulación matemática}
+\label{tab:parametros}
+\begin{tabular}{ll}
+\toprule
+\textbf{Parámetro} & \textbf{Descripción} \\
+\midrule
+$D_{pr}$ & Demanda del producto $p$ en la región $r$ \\
+$K_i$ & Capacidad máxima de la planta $i$ \\
+$F_i$ & Costo fijo anual de la planta $i$ \\
+$G_{ip}$ & Costo fijo asociado al producto $p$ en la planta $i$ \\
+$MP_{ip}$ & Costo unitario de materia prima del producto $p$ en la planta $i$ \\
+$CP_{ip}$ & Costo unitario de producción del producto $p$ en la planta $i$ \\
+$T_{ir}$ & Costo unitario de transporte desde planta $i$ hacia región $r$ \\
+$\tau_r$ & Arancel de importación aplicado en la región $r$ \\
+$\alpha$ & Porcentaje de ahorro por cierre de planta \\
+$\beta$ & Porcentaje de ahorro por cierre de línea producto-planta \\
+$M_{ip}$ & Cota superior para activar producción del producto $p$ en planta $i$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se define además el parámetro binario $L_{ir}$:
+
+\[
+L_{ir} =
+\begin{cases}
+1, & \text{si la planta } i \text{ es local para la región } r,\\
+0, & \text{en caso contrario.}
+\end{cases}
+\]
+
+El costo unitario total de producir y enviar una unidad del producto $p$ desde la planta $i$ hacia la región $r$ se define como:
+
+\[
+C_{ipr} =
+\left(MP_{ip} + CP_{ip} + T_{ir}\right)
+\left[1 + (1-L_{ir})\tau_r\right]
+\]
+
+Cuando la producción es local, $L_{ir}=1$ y no se aplica arancel. Cuando la producción es importada, $L_{ir}=0$ y se aplica el arancel de la región de destino.
+
+% ------------------------------------------------------------
+\section{Variables de decisión}
+
+\subsection{Variable continua de flujo}
+
+\[
+x_{ipr} \geq 0
+\]
+
+donde $x_{ipr}$ representa la cantidad del producto $p$ producida en la planta $i$ y enviada a la región $r$, expresada en millones de kilogramos.
+
+\subsection{Variable binaria de apertura de planta}
+
+\[
+y_i =
+\begin{cases}
+1, & \text{si la planta } i \text{ opera},\\
+0, & \text{si la planta } i \text{ se cierra.}
+\end{cases}
+\]
+
+\subsection{Variable binaria de activación producto-planta}
+
+\[
+z_{ip} =
+\begin{cases}
+1, & \text{si la planta } i \text{ mantiene activa la producción del producto } p,\\
+0, & \text{si se cierra la producción del producto } p \text{ en la planta } i.
+\end{cases}
+\]
+
+% ------------------------------------------------------------
+\section{Función objetivo}
+
+El objetivo es minimizar el costo anual total de la red:
+
+\[
+\min Z =
+\sum_{i \in I} \left[(1-\alpha)F_i + \alpha F_i y_i \right]
++
+\sum_{i \in I}\sum_{p \in P} \left[(1-\beta)G_{ip} + \beta G_{ip} z_{ip}\right]
++
+\sum_{i \in I}\sum_{p \in P}\sum_{r \in R} C_{ipr}x_{ipr}
+\]
+
+La función objetivo incluye:
+
+\begin{itemize}
+    \item Costos fijos de planta.
+    \item Costos fijos asociados a mantener productos activos en plantas.
+    \item Costos de materia prima.
+    \item Costos variables de producción.
+    \item Costos de transporte.
+    \item Derechos de importación, cuando corresponda.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Restricciones}
+
+\subsection{Satisfacción de demanda}
+
+Toda la demanda de cada producto en cada región debe ser satisfecha:
+
+\[
+\sum_{i \in I} x_{ipr} = D_{pr}
+\qquad \forall p \in P,\; r \in R
+\]
+
+\subsection{Capacidad de planta}
+
+La producción total asignada a una planta no puede exceder su capacidad. Si la planta está cerrada, no puede producir:
+
+\[
+\sum_{p \in P}\sum_{r \in R} x_{ipr} \leq K_i y_i
+\qquad \forall i \in I
+\]
+
+\subsection{Activación de línea producto-planta}
+
+Una planta sólo puede producir y enviar un producto si la línea correspondiente está activa:
+
+\[
+\sum_{r \in R} x_{ipr} \leq M_{ip}z_{ip}
+\qquad \forall i \in I,\; p \in P
+\]
+
+Una alternativa práctica para $M_{ip}$ es:
+
+\[
+M_{ip} = \min\left(K_i,\sum_{r \in R}D_{pr}\right)
+\]
+
+\subsection{Coherencia entre planta y producto}
+
+Si una planta está cerrada, ninguna línea de producto puede operar en ella:
+
+\[
+z_{ip} \leq y_i
+\qquad \forall i \in I,\; p \in P
+\]
+
+\subsection{Dominio de las variables}
+
+\[
+x_{ipr} \geq 0
+\qquad \forall i \in I,\; p \in P,\; r \in R
+\]
+
+\[
+y_i \in \{0,1\}
+\qquad \forall i \in I
+\]
+
+\[
+z_{ip} \in \{0,1\}
+\qquad \forall i \in I,\; p \in P
+\]
+
+% ------------------------------------------------------------
+\section{Escenarios de análisis}
+
+\subsection{Escenario base}
+
+En el escenario base se consideran los aranceles originales:
+
+\[
+\tau_r =
+\begin{cases}
+0,514, & r = \text{América Latina}\\
+0,464, & r = \text{Europa}\\
+0,097, & r = \text{Asia 01}\\
+0,177, & r = \text{Asia 02}\\
+0,278, & r = \text{Japón}\\
+0,055, & r = \text{América del Norte}
+\end{cases}
+\]
+
+\subsection{Escenario sin aranceles}
+
+En el escenario alternativo se reducen todos los aranceles a 0\%:
+
+\[
+\tau_r = 0
+\qquad \forall r \in R
+\]
+
+El modelo matemático no cambia; sólo se modifica el vector de aranceles. Esto permite comparar directamente las decisiones de red bajo ambos escenarios.
+
+% ------------------------------------------------------------
+\section{Resultados}
+
+El modelo fue implementado en Python con Gurobi 13.0.2 y resuelto hasta optimalidad certificada (gap = 0\%) para ambos escenarios. El problema tiene 132 variables (108 continuas y 24 binarias) y 60 restricciones.
+
+% ----------------------------
+\subsection{Escenario base (con aranceles)}
+
+\subsubsection*{Desglose de costos}
+
+\begin{table}[H]
+\centering
+\caption{Desglose del costo total óptimo — Escenario base}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Componente} & \textbf{Costo (M USD)} & \textbf{Participación} \\
+\midrule
+Costos fijos de planta (CFP)       &   176,04 &  6,73\% \\
+Costos fijos de producto (CFProd)  &   123,32 &  4,72\% \\
+Costos variables totales (CVT)     & 2.316,73 & 88,56\% \\
+\midrule
+\textbf{Costo total}               & \textbf{2.616,09} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Estado de plantas}
+
+\begin{table}[H]
+\centering
+\caption{Estado óptimo de plantas — Escenario base}
+\begin{tabular}{lccrr}
+\toprule
+\textbf{Planta} & \textbf{Estado} & \textbf{Decisión} & \textbf{Producción (M kg)} & \textbf{Uso capacidad} \\
+\midrule
+Chile   & Abierta & Mantener & 60,00 / 60 & 100,0\% \\
+España  & Abierta & Mantener & 30,30 / 32 &  94,7\% \\
+China   & Abierta & Mantener & 15,50 / 60 &  25,8\% \\
+Corea   & Abierta & Mantener & 33,00 / 33 & 100,0\% \\
+Japón   & Abierta & Mantener & 66,00 / 66 & 100,0\% \\
+México  & Cerrada & Cerrar   &  0,00 / 67 &   0,0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Producción por planta y producto}
+
+\begin{table}[H]
+\centering
+\caption{Producción óptima por planta y producto — Escenario base (M kg)}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Planta} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} & \textbf{Total} \\
+\midrule
+Chile   & 10,90 & 16,90 & 32,20 &  60,00 \\
+España  &  5,70 & 16,80 &  7,80 &  30,30 \\
+China   &    -- &  7,90 &  7,60 &  15,50 \\
+Corea   &    -- & 19,80 & 13,20 &  33,00 \\
+Japón   & 42,90 &  3,20 & 19,90 &  66,00 \\
+México  &    -- &    -- &    -- &     -- \\
+\midrule
+\textbf{Demanda total} & 59,50 & 64,60 & 80,70 & 204,80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Flujos de despacho}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Fertilexum — Escenario base (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   & 10,90 &   --  &   --  &   --  &   --  &   --  & 10,90 \\
+España  &   --  &  5,70 &   --  &   --  &   --  &   --  &  5,70 \\
+China   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+Corea   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+Japón   &   --  &   --  &  6,60 &  6,00 & 16,30 & 14,00 & 42,90 \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 10,90 & 5,70 & 6,60 & 6,00 & 16,30 & 14,00 & 59,50 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Beautylexquim — Escenario base (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   & 16,20 &   --  &   --  &   --  &   --  &  0,70 & 16,90 \\
+España  &   --  & 16,80 &   --  &   --  &   --  &   --  & 16,80 \\
+China   &   --  &   --  &  7,90 &   --  &   --  &   --  &  7,90 \\
+Corea   &   --  &   --  &  3,30 & 15,30 &   --  &  1,20 & 19,80 \\
+Japón   &   --  &   --  &  0,30 &   --  &  2,90 &   --  &  3,20 \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 16,20 & 16,80 & 11,50 & 15,30 & 2,90 & 1,90 & 64,60 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Healthmixerium — Escenario base (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   & 12,10 &   --  &   --  &   --  &   --  & 20,10 & 32,20 \\
+España  &   --  &  7,80 &   --  &   --  &   --  &   --  &  7,80 \\
+China   &   --  &   --  &  7,60 &   --  &   --  &   --  &  7,60 \\
+Corea   &   --  &   --  &   --  & 13,20 &   --  &   --  & 13,20 \\
+Japón   &   --  &   --  &   --  &   --  & 19,90 &   --  & 19,90 \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 12,10 & 7,80 & 7,60 & 13,20 & 19,90 & 20,10 & 80,70 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ----------------------------
+\subsection{Escenario sin aranceles ($\tau_r = 0,\ \forall r \in R$)}
+
+\subsubsection*{Desglose de costos}
+
+\begin{table}[H]
+\centering
+\caption{Desglose del costo total óptimo — Escenario sin aranceles}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Componente} & \textbf{Costo (M USD)} & \textbf{Participación} \\
+\midrule
+Costos fijos de planta (CFP)       &   149,64 &  6,24\% \\
+Costos fijos de producto (CFProd)  &   107,84 &  4,50\% \\
+Costos variables totales (CVT)     & 2.140,90 & 89,26\% \\
+\midrule
+\textbf{Costo total}               & \textbf{2.398,38} & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Estado de plantas}
+
+\begin{table}[H]
+\centering
+\caption{Estado óptimo de plantas — Escenario sin aranceles}
+\begin{tabular}{lccrr}
+\toprule
+\textbf{Planta} & \textbf{Estado} & \textbf{Decisión} & \textbf{Producción (M kg)} & \textbf{Uso capacidad} \\
+\midrule
+Chile   & Abierta & Mantener & 60,00 / 60 & 100,0\% \\
+España  & Cerrada & Cerrar   &  0,00 / 32 &   0,0\% \\
+China   & Abierta & Mantener & 45,80 / 60 &  76,3\% \\
+Corea   & Abierta & Mantener & 33,00 / 33 & 100,0\% \\
+Japón   & Abierta & Mantener & 66,00 / 66 & 100,0\% \\
+México  & Cerrada & Cerrar   &  0,00 / 67 &   0,0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Producción por planta y producto}
+
+\begin{table}[H]
+\centering
+\caption{Producción óptima por planta y producto — Escenario sin aranceles (M kg)}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Planta} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} & \textbf{Total} \\
+\midrule
+Chile   &    -- &    -- & 60,00 &  60,00 \\
+España  &    -- &    -- &    -- &     -- \\
+China   & 25,10 &    -- & 20,70 &  45,80 \\
+Corea   &    -- & 33,00 &    -- &  33,00 \\
+Japón   & 34,40 & 31,60 &    -- &  66,00 \\
+México  &    -- &    -- &    -- &     -- \\
+\midrule
+\textbf{Demanda total} & 59,50 & 64,60 & 80,70 & 204,80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{Flujos de despacho}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Fertilexum — Escenario sin aranceles (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+España  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+China   &   --  &  5,70 &   --  &   --  &  5,40 & 14,00 & 25,10 \\
+Corea   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+Japón   & 10,90 &   --  &  6,60 &  6,00 & 10,90 &   --  & 34,40 \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 10,90 & 5,70 & 6,60 & 6,00 & 16,30 & 14,00 & 59,50 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Beautylexquim — Escenario sin aranceles (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+España  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+China   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+Corea   &   --  & 16,80 & 11,50 &   --  &  2,80 &  1,90 & 33,00 \\
+Japón   & 16,20 &   --  &   --  & 15,30 &  0,10 &   --  & 31,60 \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 16,20 & 16,80 & 11,50 & 15,30 & 2,90 & 1,90 & 64,60 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Flujos óptimos: Healthmixerium — Escenario sin aranceles (M kg)}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Planta} & \textbf{Am. Latina} & \textbf{Europa} & \textbf{Asia 01} & \textbf{Asia 02} & \textbf{Japón} & \textbf{Am. Norte} & \textbf{Total} \\
+\midrule
+Chile   & 12,10 &   --  &  7,60 & 13,20 &  7,00 & 20,10 & 60,00 \\
+España  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+China   &   --  &  7,80 &   --  &   --  & 12,90 &   --  & 20,70 \\
+Corea   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+Japón   &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+México  &   --  &   --  &   --  &   --  &   --  &   --  &    -- \\
+\midrule
+\textbf{Demanda} & 12,10 & 7,80 & 7,60 & 13,20 & 19,90 & 20,10 & 80,70 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ----------------------------
+\subsection{Comparación entre escenarios}
+
+\begin{table}[H]
+\centering
+\caption{Comparación entre escenario base y escenario sin aranceles}
+\label{tab:comparacion}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Indicador} & \textbf{Escenario base} & \textbf{Sin aranceles} & \textbf{Diferencia} \\
+\midrule
+Costo total (M USD)               & 2.616,09 & 2.398,38 & $-$217,72 \\
+\quad CFP (M USD)                 &   176,04 &   149,64 &  $-$26,40 \\
+\quad CFProd (M USD)              &   123,32 &   107,84 &  $-$15,48 \\
+\quad CVT (M USD)                 & 2.316,73 & 2.140,90 & $-$175,83 \\
+\midrule
+Plantas abiertas                  & 5        & 4        & $-$1 \\
+Plantas cerradas                  & México   & España, México & $+$1 \\
+Líneas producto-planta activas    & 13       & 6        & $-$7 \\
+\midrule
+Ahorro al eliminar aranceles      & --       & 217,72 M USD & 8,32\% \\
+¿Cambia la red óptima?            & (base)   & Sí       & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Interpretación de resultados}
+
+\textbf{Escenario base.} La red óptima adopta una estrategia de defensa regional frente a los aranceles: España abastece a Europa para evitar el 46,4\% de arancel que enfrentaría cualquier otra planta; Chile abastece América Latina y América del Norte (mercados con bajo arancel de 0\% y 5,5\% respectivamente); y Japón, con los menores costos variables de fabricación, cubre los mercados asiáticos y América del Norte para Fertilexum. China opera a solo el 25,8\% de su capacidad, limitada a Asia 01 donde el arancel es bajo (9,7\%). México se cierra porque sus costos variables son los más altos del sistema y su costo fijo ($22,2$ M USD) no se recupera con ninguna asignación rentable.
+
+\textbf{Escenario sin aranceles.} Al eliminar las barreras arancelarias, la red se reorganiza en función de eficiencia productiva pura. España cierra porque China produce los tres productos a menor costo variable y ahora puede abastecer Europa libremente. La red se concentra en solo 4 plantas y 6 líneas de producto, lo que reduce drásticamente la complejidad operativa. Chile se especializa exclusivamente en Healthmixerium, Corea en Beautylexquim, y la producción de Fertilexum se distribuye entre China y Japón. Esta especialización por planta es característica de redes sin fricciones arancelarias.
+
+\textbf{Impacto de los aranceles.} El ahorro de 217,72 M USD (8,32\%) al eliminar aranceles proviene principalmente de la reducción en costos variables ($-$175,83 M USD), porque la red puede reasignar producción hacia plantas más eficientes sin penalización. El componente restante ($-$42,88 M USD) corresponde a menores costos fijos al cerrar España. La magnitud del impacto confirma que la política comercial es un determinante relevante en el diseño de la cadena de suministro de Seaweedexim.
+
+% ------------------------------------------------------------
+\section{Conclusiones}
+
+El modelo de programación lineal entera mixta formulado para Seaweedexim Company fue resuelto de forma óptima en ambos escenarios. Los principales hallazgos son:
+
+\begin{enumerate}
+    \item \textbf{Escenario base:} conviene cerrar México y mantener abiertas las cinco plantas restantes. El costo total óptimo es de 2.616,09 M USD anuales, con 13 líneas producto-planta activas.
+
+    \item \textbf{Escenario sin aranceles:} conviene cerrar España y México. El costo óptimo cae a 2.398,38 M USD anuales con solo 6 líneas activas, concentrando la producción de manera más eficiente.
+
+    \item \textbf{Efecto arancelario:} los aranceles vigentes agregan 217,72 M USD anuales (8,32\% del costo total) y distorsionan la red, manteniendo abierta a España pese a no ser la planta más eficiente en términos de costos variables.
+
+    \item \textbf{Recomendación estratégica:} si la empresa anticipa una reducción significativa de aranceles (por acuerdos comerciales o cambios regulatorios), debería planificar el cierre de España y la redistribución de su producción hacia China y Japón, logrando un ahorro relevante en costos anuales.
+\end{enumerate}
+
+
+
+% ------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{gurobi}
+Gurobi Optimization, LLC.
+\textit{Gurobi Optimizer Reference Manual}, Version 13.0.
+\url{https://www.gurobi.com}, 2024.
+
+\bibitem{chopra}
+Chopra, S. y Meindl, P.
+\textit{Supply Chain Management: Strategy, Planning, and Operation}.
+Pearson, 7.\textsuperscript{a} ed., 2019.
+
+\end{thebibliography}
+
+% ------------------------------------------------------------
+\appendix
+
+\section{Programación de desarrollo del estudio}
+
+\begin{table}[H]
+\centering
+\caption{Programación sugerida para desarrollar el estudio de caso}
+\label{tab:programacion}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{cll}
+\toprule
+\textbf{Fase} & \textbf{Actividad} & \textbf{Resultado esperado} \\
+\midrule
+1 & Revisión del enunciado y datos & Comprensión del problema logístico \\
+2 & Carga de tablas de demanda, costos, capacidad, transporte y aranceles & Base de datos estructurada \\
+3 & Construcción de matrices $D$, $K$, $F$, $G$, $MP$, $CP$, $T$ y $\tau$ & Parámetros del modelo \\
+4 & Definición de variables $x_{ipr}$, $y_i$ y $z_{ip}$ & Modelo de decisión \\
+5 & Formulación de función objetivo & Minimización del costo total anual \\
+6 & Formulación de restricciones & Modelo matemático completo \\
+7 & Implementación computacional en Gurobi 13.0.2 & Modelo ejecutable \\
+8 & Resolución del escenario base & Red óptima con aranceles \\
+9 & Resolución del escenario sin aranceles & Red óptima alternativa \\
+10 & Comparación de resultados & Recomendaciones finales \\
+11 & Elaboración del informe & Documento final del estudio \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Estructura de archivos para implementación en Gurobi}\label{sec:archivos}
+
+Para implementar el modelo en Python con Gurobi, los datos se organizaron en archivos CSV separados, lo que permite resolver distintos escenarios modificando únicamente el archivo de aranceles.
+
+\begin{itemize}
+    \item \texttt{demanda.csv}: columnas \texttt{region, producto, demanda}.
+    \item \texttt{capacidad.csv}: columnas \texttt{planta, capacidad}.
+    \item \texttt{costo\_fijo\_planta.csv}: columnas \texttt{planta, costo\_fijo}.
+    \item \texttt{costo\_fijo\_producto.csv}: columnas \texttt{planta, producto, costo\_fijo\_producto}.
+    \item \texttt{costo\_variable.csv}: columnas \texttt{planta, producto, materia\_prima, costo\_produccion}.
+    \item \texttt{transporte.csv}: columnas \texttt{planta, region, costo\_transporte}.
+    \item \texttt{arancel.csv}: columnas \texttt{region, arancel}.
+    \item \texttt{localidad.csv}: columnas \texttt{planta, region\_local}.
+\end{itemize}
+
+\subsection*{Convenciones de unidades}
+
+\begin{itemize}
+    \item Demandas, capacidades y producciones: millones de kg.
+    \item Costos fijos: millones de US\$.
+    \item Costos variables, transporte y costos unitarios: US\$/kg.
+    \item Tasas y aranceles: expresados en decimal y porcentaje.
+\end{itemize}
+
+\subsection*{Correspondencia planta--región local}
+
+Para la aplicación de aranceles, se asume la siguiente correspondencia entre planta y región local:
+
+\begin{itemize}
+    \item Chile $\rightarrow$ América Latina
+    \item España $\rightarrow$ Europa
+    \item China $\rightarrow$ Asia 01
+    \item Corea $\rightarrow$ Asia 02
+    \item Japón $\rightarrow$ Japón
+    \item México $\rightarrow$ América del Norte
+\end{itemize}
+
+El enunciado no especifica explícitamente la correspondencia planta-región; la asignación se basa en la ubicación geográfica de cada planta. Si se requiere otra correspondencia, modificar el campo \texttt{plant\_region\_id} en \texttt{plants.csv} y regenerar \texttt{unit\_costs.csv}.
+
+\subsection*{Archivos principales}
+
+\begin{itemize}
+    \item \texttt{demand.csv}
+    \item \texttt{plants.csv}
+    \item \texttt{product\_fixed\_costs.csv}
+    \item \texttt{variable\_costs.csv}
+    \item \texttt{transport\_costs.csv}
+    \item \texttt{tariffs.csv}
+    \item \texttt{parameters.csv}
+    \item \texttt{unit\_costs.csv}
+\end{itemize}
+
+\end{document}

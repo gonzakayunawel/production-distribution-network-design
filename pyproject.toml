@@ -1,0 +1,13 @@
+[project]
+name = "production-distribution-network-design"
+version = "1.0.0"
+description = "MILP model for optimal design of a global production and distribution network under tariff scenarios (Gurobi)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "gurobipy>=13.0",
+    "pandas>=2.2",
+]
+
+[tool.uv]
+package = false

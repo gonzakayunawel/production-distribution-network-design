@@ -1,0 +1,109 @@
+plant_id,plant_name,plant_region_id,product_id,region_id,region_name,is_local_supply,raw_material_cost_usd_per_kg,production_cost_usd_per_kg,variable_cost_usd_per_kg,transport_cost_usd_per_kg,tariff_rate_applied_decimal,unit_cost_base_with_tariff_usd_per_kg,unit_cost_no_tariff_usd_per_kg
+Chile,Chile,America_Latina,Fertilexum,America_Latina,América Latina,1,2.0,6.6,8.6,0.87,0.0,9.47,9.47
+Chile,Chile,America_Latina,Fertilexum,Europa,Europa,0,2.0,6.6,8.6,0.7,0.464,13.6152,9.3
+Chile,Chile,America_Latina,Fertilexum,Asia_01,Asia 01,0,2.0,6.6,8.6,0.17,0.097,9.62069,8.77
+Chile,Chile,America_Latina,Fertilexum,Asia_02,Asia 02,0,2.0,6.6,8.6,0.73,0.177,10.98141,9.33
+Chile,Chile,America_Latina,Fertilexum,Japon,Japón,0,2.0,6.6,8.6,0.56,0.278,11.70648,9.16
+Chile,Chile,America_Latina,Fertilexum,America_Norte,América del Norte,0,2.0,6.6,8.6,0.13,0.055,9.21015,8.73
+Chile,Chile,America_Latina,Beautylexquim,America_Latina,América Latina,1,2.6,8.1,10.7,0.87,0.0,11.57,11.57
+Chile,Chile,America_Latina,Beautylexquim,Europa,Europa,0,2.6,8.1,10.7,0.7,0.464,16.6896,11.4
+Chile,Chile,America_Latina,Beautylexquim,Asia_01,Asia 01,0,2.6,8.1,10.7,0.17,0.097,11.92439,10.87
+Chile,Chile,America_Latina,Beautylexquim,Asia_02,Asia 02,0,2.6,8.1,10.7,0.73,0.177,13.45311,11.43
+Chile,Chile,America_Latina,Beautylexquim,Japon,Japón,0,2.6,8.1,10.7,0.56,0.278,14.39028,11.26
+Chile,Chile,America_Latina,Beautylexquim,America_Norte,América del Norte,0,2.6,8.1,10.7,0.13,0.055,11.42565,10.83
+Chile,Chile,America_Latina,Healthmixerium,America_Latina,América Latina,1,2.1,9.0,11.1,0.87,0.0,11.97,11.97
+Chile,Chile,America_Latina,Healthmixerium,Europa,Europa,0,2.1,9.0,11.1,0.7,0.464,17.2752,11.8
+Chile,Chile,America_Latina,Healthmixerium,Asia_01,Asia 01,0,2.1,9.0,11.1,0.17,0.097,12.36319,11.27
+Chile,Chile,America_Latina,Healthmixerium,Asia_02,Asia 02,0,2.1,9.0,11.1,0.73,0.177,13.92391,11.83
+Chile,Chile,America_Latina,Healthmixerium,Japon,Japón,0,2.1,9.0,11.1,0.56,0.278,14.90148,11.66
+Chile,Chile,America_Latina,Healthmixerium,America_Norte,América del Norte,0,2.1,9.0,11.1,0.13,0.055,11.84765,11.23
+Espana,España,Europa,Fertilexum,America_Latina,América Latina,0,2.1,6.8,8.9,0.35,0.514,14.0045,9.25
+Espana,España,Europa,Fertilexum,Europa,Europa,1,2.1,6.8,8.9,0.79,0.0,9.69,9.69
+Espana,España,Europa,Fertilexum,Asia_01,Asia 01,0,2.1,6.8,8.9,0.37,0.097,10.16919,9.27
+Espana,España,Europa,Fertilexum,Asia_02,Asia 02,0,2.1,6.8,8.9,0.47,0.177,11.02849,9.37
+Espana,España,Europa,Fertilexum,Japon,Japón,0,2.1,6.8,8.9,0.24,0.278,11.68092,9.14
+Espana,España,Europa,Fertilexum,America_Norte,América del Norte,0,2.1,6.8,8.9,0.37,0.055,9.77985,9.27
+Espana,España,Europa,Beautylexquim,America_Latina,América Latina,0,3.3,10.4,13.7,0.35,0.514,21.2717,14.05
+Espana,España,Europa,Beautylexquim,Europa,Europa,1,3.3,10.4,13.7,0.79,0.0,14.49,14.49
+Espana,España,Europa,Beautylexquim,Asia_01,Asia 01,0,3.3,10.4,13.7,0.37,0.097,15.43479,14.07
+Espana,España,Europa,Beautylexquim,Asia_02,Asia 02,0,3.3,10.4,13.7,0.47,0.177,16.67809,14.17
+Espana,España,Europa,Beautylexquim,Japon,Japón,0,3.3,10.4,13.7,0.24,0.278,17.81532,13.94
+Espana,España,Europa,Beautylexquim,America_Norte,América del Norte,0,3.3,10.4,13.7,0.37,0.055,14.84385,14.07
+Espana,España,Europa,Healthmixerium,America_Latina,América Latina,0,3.6,9.5,13.1,0.35,0.514,20.3633,13.45
+Espana,España,Europa,Healthmixerium,Europa,Europa,1,3.6,9.5,13.1,0.79,0.0,13.89,13.89
+Espana,España,Europa,Healthmixerium,Asia_01,Asia 01,0,3.6,9.5,13.1,0.37,0.097,14.77659,13.47
+Espana,España,Europa,Healthmixerium,Asia_02,Asia 02,0,3.6,9.5,13.1,0.47,0.177,15.97189,13.57
+Espana,España,Europa,Healthmixerium,Japon,Japón,0,3.6,9.5,13.1,0.24,0.278,17.04852,13.34
+Espana,España,Europa,Healthmixerium,America_Norte,América del Norte,0,3.6,9.5,13.1,0.37,0.055,14.21085,13.47
+China,China,Asia_01,Fertilexum,America_Latina,América Latina,0,2.3,6.3,8.6,0.7,0.514,14.0802,9.3
+China,China,Asia_01,Fertilexum,Europa,Europa,0,2.3,6.3,8.6,0.27,0.464,12.98568,8.87
+China,China,Asia_01,Fertilexum,Asia_01,Asia 01,1,2.3,6.3,8.6,0.59,0.0,9.19,9.19
+China,China,Asia_01,Fertilexum,Asia_02,Asia 02,0,2.3,6.3,8.6,0.53,0.177,10.74601,9.13
+China,China,Asia_01,Fertilexum,Japon,Japón,0,2.3,6.3,8.6,0.2,0.278,11.2464,8.8
+China,China,Asia_01,Fertilexum,America_Norte,América del Norte,0,2.3,6.3,8.6,0.44,0.055,9.5372,9.04
+China,China,Asia_01,Beautylexquim,America_Latina,América Latina,0,2.2,9.3,11.5,0.7,0.514,18.4708,12.2
+China,China,Asia_01,Beautylexquim,Europa,Europa,0,2.2,9.3,11.5,0.27,0.464,17.23128,11.77
+China,China,Asia_01,Beautylexquim,Asia_01,Asia 01,1,2.2,9.3,11.5,0.59,0.0,12.09,12.09
+China,China,Asia_01,Beautylexquim,Asia_02,Asia 02,0,2.2,9.3,11.5,0.53,0.177,14.15931,12.03
+China,China,Asia_01,Beautylexquim,Japon,Japón,0,2.2,9.3,11.5,0.2,0.278,14.9526,11.7
+China,China,Asia_01,Beautylexquim,America_Norte,América del Norte,0,2.2,9.3,11.5,0.44,0.055,12.5967,11.94
+China,China,Asia_01,Healthmixerium,America_Latina,América Latina,0,3.3,8.3,11.600000000000001,0.7,0.514,18.6222,12.3
+China,China,Asia_01,Healthmixerium,Europa,Europa,0,3.3,8.3,11.600000000000001,0.27,0.464,17.37768,11.87
+China,China,Asia_01,Healthmixerium,Asia_01,Asia 01,1,3.3,8.3,11.600000000000001,0.59,0.0,12.19,12.19
+China,China,Asia_01,Healthmixerium,Asia_02,Asia 02,0,3.3,8.3,11.600000000000001,0.53,0.177,14.27701,12.13
+China,China,Asia_01,Healthmixerium,Japon,Japón,0,3.3,8.3,11.600000000000001,0.2,0.278,15.0804,11.8
+China,China,Asia_01,Healthmixerium,America_Norte,América del Norte,0,3.3,8.3,11.600000000000001,0.44,0.055,12.7022,12.04
+Corea,Corea,Asia_02,Fertilexum,America_Latina,América Latina,0,2.4,6.4,8.8,0.9,0.514,14.6858,9.7
+Corea,Corea,Asia_02,Fertilexum,Europa,Europa,0,2.4,6.4,8.8,0.24,0.464,13.23456,9.04
+Corea,Corea,Asia_02,Fertilexum,Asia_01,Asia 01,0,2.4,6.4,8.8,0.11,0.097,9.77427,8.91
+Corea,Corea,Asia_02,Fertilexum,Asia_02,Asia 02,1,2.4,6.4,8.8,0.46,0.0,9.26,9.26
+Corea,Corea,Asia_02,Fertilexum,Japon,Japón,0,2.4,6.4,8.8,0.48,0.278,11.85984,9.28
+Corea,Corea,Asia_02,Fertilexum,America_Norte,América del Norte,0,2.4,6.4,8.8,0.44,0.055,9.7482,9.24
+Corea,Corea,Asia_02,Beautylexquim,America_Latina,América Latina,0,3.0,7.3,10.3,0.9,0.514,16.9568,11.2
+Corea,Corea,Asia_02,Beautylexquim,Europa,Europa,0,3.0,7.3,10.3,0.24,0.464,15.43056,10.54
+Corea,Corea,Asia_02,Beautylexquim,Asia_01,Asia 01,0,3.0,7.3,10.3,0.11,0.097,11.41977,10.41
+Corea,Corea,Asia_02,Beautylexquim,Asia_02,Asia 02,1,3.0,7.3,10.3,0.46,0.0,10.76,10.76
+Corea,Corea,Asia_02,Beautylexquim,Japon,Japón,0,3.0,7.3,10.3,0.48,0.278,13.77684,10.78
+Corea,Corea,Asia_02,Beautylexquim,America_Norte,América del Norte,0,3.0,7.3,10.3,0.44,0.055,11.3307,10.74
+Corea,Corea,Asia_02,Healthmixerium,America_Latina,América Latina,0,2.5,8.6,11.1,0.9,0.514,18.168,12.0
+Corea,Corea,Asia_02,Healthmixerium,Europa,Europa,0,2.5,8.6,11.1,0.24,0.464,16.60176,11.34
+Corea,Corea,Asia_02,Healthmixerium,Asia_01,Asia 01,0,2.5,8.6,11.1,0.11,0.097,12.29737,11.21
+Corea,Corea,Asia_02,Healthmixerium,Asia_02,Asia 02,1,2.5,8.6,11.1,0.46,0.0,11.56,11.56
+Corea,Corea,Asia_02,Healthmixerium,Japon,Japón,0,2.5,8.6,11.1,0.48,0.278,14.79924,11.58
+Corea,Corea,Asia_02,Healthmixerium,America_Norte,América del Norte,0,2.5,8.6,11.1,0.44,0.055,12.1747,11.54
+Japon,Japón,Japon,Fertilexum,America_Latina,América Latina,0,2.3,5.5,7.8,0.75,0.514,12.9447,8.55
+Japon,Japón,Japon,Fertilexum,Europa,Europa,0,2.3,5.5,7.8,0.71,0.464,12.45864,8.51
+Japon,Japón,Japon,Fertilexum,Asia_01,Asia 01,0,2.3,5.5,7.8,0.39,0.097,8.98443,8.19
+Japon,Japón,Japon,Fertilexum,Asia_02,Asia 02,0,2.3,5.5,7.8,0.16,0.177,9.36892,7.96
+Japon,Japón,Japon,Fertilexum,Japon,Japón,1,2.3,5.5,7.8,0.62,0.0,8.42,8.42
+Japon,Japón,Japon,Fertilexum,America_Norte,América del Norte,0,2.3,5.5,7.8,0.87,0.055,9.14685,8.67
+Japon,Japón,Japon,Beautylexquim,America_Latina,América Latina,0,2.5,7.9,10.4,0.75,0.514,16.8811,11.15
+Japon,Japón,Japon,Beautylexquim,Europa,Europa,0,2.5,7.9,10.4,0.71,0.464,16.26504,11.11
+Japon,Japón,Japon,Beautylexquim,Asia_01,Asia 01,0,2.5,7.9,10.4,0.39,0.097,11.83663,10.79
+Japon,Japón,Japon,Beautylexquim,Asia_02,Asia 02,0,2.5,7.9,10.4,0.16,0.177,12.42912,10.56
+Japon,Japón,Japon,Beautylexquim,Japon,Japón,1,2.5,7.9,10.4,0.62,0.0,11.02,11.02
+Japon,Japón,Japon,Beautylexquim,America_Norte,América del Norte,0,2.5,7.9,10.4,0.87,0.055,11.88985,11.27
+Japon,Japón,Japon,Healthmixerium,America_Latina,América Latina,0,3.5,8.7,12.2,0.75,0.514,19.6063,12.95
+Japon,Japón,Japon,Healthmixerium,Europa,Europa,0,3.5,8.7,12.2,0.71,0.464,18.90024,12.91
+Japon,Japón,Japon,Healthmixerium,Asia_01,Asia 01,0,3.5,8.7,12.2,0.39,0.097,13.81123,12.59
+Japon,Japón,Japon,Healthmixerium,Asia_02,Asia 02,0,3.5,8.7,12.2,0.16,0.177,14.54772,12.36
+Japon,Japón,Japon,Healthmixerium,Japon,Japón,1,3.5,8.7,12.2,0.62,0.0,12.82,12.82
+Japon,Japón,Japon,Healthmixerium,America_Norte,América del Norte,0,3.5,8.7,12.2,0.87,0.055,13.78885,13.07
+Mexico,México,America_Norte,Fertilexum,America_Latina,América Latina,0,3.6,7.2,10.8,0.43,0.514,17.00222,11.23
+Mexico,México,America_Norte,Fertilexum,Europa,Europa,0,3.6,7.2,10.8,0.42,0.464,16.42608,11.22
+Mexico,México,America_Norte,Fertilexum,Asia_01,Asia 01,0,3.6,7.2,10.8,0.83,0.097,12.75811,11.63
+Mexico,México,America_Norte,Fertilexum,Asia_02,Asia 02,0,3.6,7.2,10.8,0.49,0.177,13.28833,11.29
+Mexico,México,America_Norte,Fertilexum,Japon,Japón,0,3.6,7.2,10.8,0.4,0.278,14.3136,11.2
+Mexico,México,America_Norte,Fertilexum,America_Norte,América del Norte,1,3.6,7.2,10.8,0.68,0.0,11.48,11.48
+Mexico,México,America_Norte,Beautylexquim,America_Latina,América Latina,0,2.7,11.0,13.7,0.43,0.514,21.39282,14.13
+Mexico,México,America_Norte,Beautylexquim,Europa,Europa,0,2.7,11.0,13.7,0.42,0.464,20.67168,14.12
+Mexico,México,America_Norte,Beautylexquim,Asia_01,Asia 01,0,2.7,11.0,13.7,0.83,0.097,15.93941,14.53
+Mexico,México,America_Norte,Beautylexquim,Asia_02,Asia 02,0,2.7,11.0,13.7,0.49,0.177,16.70163,14.19
+Mexico,México,America_Norte,Beautylexquim,Japon,Japón,0,2.7,11.0,13.7,0.4,0.278,18.0198,14.1
+Mexico,México,America_Norte,Beautylexquim,America_Norte,América del Norte,1,2.7,11.0,13.7,0.68,0.0,14.38,14.38
+Mexico,México,America_Norte,Healthmixerium,America_Latina,América Latina,0,3.8,10.7,14.5,0.43,0.514,22.60402,14.93
+Mexico,México,America_Norte,Healthmixerium,Europa,Europa,0,3.8,10.7,14.5,0.42,0.464,21.84288,14.92
+Mexico,México,America_Norte,Healthmixerium,Asia_01,Asia 01,0,3.8,10.7,14.5,0.83,0.097,16.81701,15.33
+Mexico,México,America_Norte,Healthmixerium,Asia_02,Asia 02,0,3.8,10.7,14.5,0.49,0.177,17.64323,14.99
+Mexico,México,America_Norte,Healthmixerium,Japon,Japón,0,3.8,10.7,14.5,0.4,0.278,19.0422,14.9
+Mexico,México,America_Norte,Healthmixerium,America_Norte,América del Norte,1,3.8,10.7,14.5,0.68,0.0,15.18,15.18

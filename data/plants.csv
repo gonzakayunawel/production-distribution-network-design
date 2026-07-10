@@ -1,0 +1,7 @@
+plant_id,plant_name,plant_region_id,capacity_million_kg,plant_fixed_cost_million_usd
+Chile,Chile,America_Latina,60.0,40.9
+Espana,España,Europa,32.0,33.0
+China,China,Asia_01,60.0,39.9
+Corea,Corea,Asia_02,33.0,29.6
+Japon,Japón,Japon,66.0,28.2
+Mexico,México,America_Norte,67.0,22.2

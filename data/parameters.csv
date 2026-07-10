@@ -1,0 +1,3 @@
+parameter,value_decimal,value_percent,description
+alpha_plant_fixed_cost_saving_when_closed,0.8,80,Porcentaje de costo fijo de planta que se ahorra si se cierra la planta
+beta_product_fixed_cost_saving_when_closed,0.3,30,Porcentaje de costo fijo asociado al producto que se ahorra si se cierra la línea producto-planta

@@ -1,0 +1,407 @@
+\documentclass{beamer}
+\usepackage[polyu,en]{collegeBeamer}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+
+\definecolor{hrefcol}{RGB}{0, 0, 255}
+
+% meta-data
+\title{Diseño óptimo de la red de producción y distribución}
+\subtitle{Estudio de Caso: Seaweedexim Company}
+\author{Yasic, Nadia \and Mol, Mirko \and Cayunao, Gonzalo}
+\institute{ThePokemonCompanyAI \\ Consultoría Estratégica en Optimización}
+\date{Junio 2026}
+
+% Suppress automatic Table of Contents slides between sections
+\AtBeginSection[]{}
+
+% document body
+\begin{document}
+
+    \maketitle
+
+    % ──────────────────────────────────────────────────────────
+    \section{Resumen ejecutivo}
+
+    \begin{frame}{Resumen ejecutivo}
+
+        \begin{block}{Hallazgo 1 — Escenario base (aranceles vigentes)}
+            Cerrar \textbf{México} y operar 5 plantas con 13 líneas activas.\\
+            Costo anual óptimo: \textbf{2.616,09 M\,USD}
+        \end{block}
+
+        \medskip
+
+        \begin{block}{Hallazgo 2 — Escenario sin aranceles}
+            Cerrar adicionalmente \textbf{España} y operar 4 plantas con 6 líneas activas.\\
+            Costo anual óptimo: \textbf{2.398,38 M\,USD}
+        \end{block}
+
+        \medskip
+
+        \begin{alertblock}{Hallazgo central: Valor de los aranceles}
+            Eliminar los aranceles permite ahorrar \textbf{217,72 M\,USD anuales (8,32\%)}.\\
+            La política arancelaria define directamente qué plantas se abren y cuáles cierran.
+        \end{alertblock}
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Contexto}
+
+    \begin{frame}{El cliente y su desafío}
+
+        \begin{columns}[T]
+            \begin{column}{0.48\textwidth}
+                \textbf{Seaweedexim Company}\\[0.3cm]
+                Procesadora de algas marinas con presencia en 6 países.
+                Produce insumos para fertilizantes, cosméticos y medicamentos.\\[0.3cm]
+                \textbf{Problemática actual:}
+                \begin{itemize}
+                    \item Capacidad excedente en algunas plantas
+                    \item Costos crecientes en la red actual
+                    \item Incertidumbre sobre qué operar y qué cerrar
+                \end{itemize}
+            \end{column}
+            \begin{column}{0.48\textwidth}
+                \textbf{Alcance del estudio}\\[0.3cm]
+                \begin{itemize}
+                    \item \textbf{6 plantas:}\\
+                          Chile · España · China\\
+                          Corea · Japón · México
+                    \item \textbf{6 mercados:}\\
+                          Am.\,Latina · Europa · Asia\,01\\
+                          Asia\,02 · Japón · Am.\,Norte
+                    \item \textbf{3 productos:}\\
+                          Fertilexum · Beautylexquim\\
+                          Healthmixerium
+                \end{itemize}
+            \end{column}
+        \end{columns}
+
+        \vfill
+        \begin{center}
+            \textbf{Pregunta clave:} ¿Qué plantas operar, qué líneas mantener y cómo
+            asignar la producción para minimizar el costo anual total?
+        \end{center}
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Metodología}
+
+    \begin{frame}[allowframebreaks]{Metodología}
+
+        \begin{columns}[T]
+            \begin{column}{0.55\textwidth}
+                \textbf{Programación Lineal Entera Mixta}
+                \begin{itemize}
+                    \item \textbf{132 variables:} 108 de flujo + 24 binarias
+                    \item \textbf{60 restricciones:} demanda, capacidad,\\
+                          activación y coherencia
+                    \item \textbf{Solver:} Gurobi 13.0.2 — gap = 0\%
+                \end{itemize}
+
+                \medskip
+                \textbf{Función objetivo:}
+                \footnotesize
+                \begin{align*}
+                    \min\;Z =\;&\sum_{i}\!\left[(1-\alpha)F_i + \alpha F_i\,y_i\right]
+                                &&\scriptstyle\text{costos fijos planta}\\[-2pt]
+                               +\;&\sum_{i,p}\!\left[(1-\beta)G_{ip}+\beta G_{ip}\,z_{ip}\right]
+                                &&\scriptstyle\text{costos fijos producto}\\[-2pt]
+                               +\;&\sum_{i,p,r}C_{ipr}\,x_{ipr}
+                                &&\scriptstyle\text{costos variables}
+                \end{align*}
+            \end{column}
+            \begin{column}{0.42\textwidth}
+                \textbf{Variables de decisión}
+                \begin{itemize}
+                    \item $x_{ipr}\!\geq\!0$ — flujo planta $i$ → región $r$
+                    \item $y_i\!\in\!\{0,1\}$ — abrir/cerrar planta $i$
+                    \item $z_{ip}\!\in\!\{0,1\}$ — activar línea $(i,p)$
+                \end{itemize}
+
+                \bigskip
+                \textbf{Dos escenarios}
+                \begin{enumerate}
+                    \item \textbf{Base:} aranceles vigentes ($\tau_r>0$)
+                    \item \textbf{Alternativo:} sin aranceles ($\tau_r=0$)
+                \end{enumerate}
+            \end{column}
+        \end{columns}
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Escenario base}
+
+    \begin{frame}[allowframebreaks]{Escenario base — Red óptima}
+
+        \begin{columns}[T]
+            \begin{column}{0.56\textwidth}
+                \centering\small
+                \begin{tabular}{lcrr}
+                    \toprule
+                    \textbf{Planta} & \textbf{Estado} & \textbf{M\,kg} & \textbf{Uso} \\
+                    \midrule
+                    Chile   & Abierta & 60,0\,/\,60 & 100,0\% \\
+                    España  & Abierta & 30,3\,/\,32 &  94,7\% \\
+                    China   & Abierta & 15,5\,/\,60 &  25,8\% \\
+                    Corea   & Abierta & 33,0\,/\,33 & 100,0\% \\
+                    Japón   & Abierta & 66,0\,/\,66 & 100,0\% \\
+                    México  & \textbf{Cerrada} &  0,0\,/\,67 &   0,0\% \\
+                    \bottomrule
+                \end{tabular}
+            \end{column}
+            \begin{column}{0.42\textwidth}
+                \begin{block}{Resumen}
+                    \begin{itemize}
+                        \item \textbf{5 plantas} abiertas, 1 cerrada
+                        \item \textbf{13 líneas} activas
+                        \item Costo: \textbf{2.616,09 M\,USD}
+                        \begin{itemize}\footnotesize
+                            \item CFP: 176,04 \hfill(6,7\%)
+                            \item CFProd: 123,32 \hfill(4,7\%)
+                            \item CVT: 2.316,73 \hfill(88,6\%)
+                        \end{itemize}
+                    \end{itemize}
+                \end{block}
+            \end{column}
+        \end{columns}
+
+        \vfill
+        \footnotesize\textit{China opera al 25,8\% de capacidad: los aranceles limitan su alcance
+        competitivo a Asia\,01 (tarifa 9,7\%).}
+
+    \end{frame}
+
+    \begin{frame}{Escenario base — Asignación de producción}
+
+        \centering\small
+        \begin{tabular}{lrrrr}
+            \toprule
+            \textbf{Planta} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} & \textbf{Total} \\
+            \midrule
+            Chile   & 10,90 & 16,90 & 32,20 &  60,00 \\
+            España  &  5,70 & 16,80 &  7,80 &  30,30 \\
+            China   &    -- &  7,90 &  7,60 &  15,50 \\
+            Corea   &    -- & 19,80 & 13,20 &  33,00 \\
+            Japón   & 42,90 &  3,20 & 19,90 &  66,00 \\
+            México  &    -- &    -- &    -- &     -- \\
+            \midrule
+            \textbf{Demanda total} & 59,50 & 64,60 & 80,70 & 204,80 \\
+            \bottomrule
+        \end{tabular}
+
+        \vfill
+        \normalsize
+        Con aranceles, cada planta sirve principalmente su mercado local.
+        Japón lidera en Fertilexum (42,90 M\,kg) por tener los menores costos variables del sistema.
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Escenario sin aranceles}
+
+    \begin{frame}{¿Qué cambia si se eliminan los aranceles?}
+
+        \begin{columns}[T]
+            \begin{column}{0.46\textwidth}
+                \textbf{Aranceles vigentes}\\[0.4cm]
+                \small
+                \begin{tabular}{lr}
+                    \toprule
+                    \textbf{Región} & \textbf{Tarifa} \\
+                    \midrule
+                    América Latina    & 51,4\% \\
+                    \textbf{Europa}   & \textbf{46,4\%} \\
+                    Asia 01           &  9,7\% \\
+                    Asia 02           & 17,7\% \\
+                    Japón             & 27,8\% \\
+                    América del Norte &  5,5\% \\
+                    \bottomrule
+                \end{tabular}
+            \end{column}
+            \begin{column}{0.52\textwidth}
+                \textbf{El arancel europeo es la variable determinante}\\[0.3cm]
+                Con aranceles, España es \textbf{rentable} para Europa aunque
+                sus costos variables sean altos.\\[0.3cm]
+                Sin aranceles, China abastece Europa a \textbf{menor costo}
+                — España se vuelve prescindible.
+
+                \medskip
+                \begin{alertblock}{Pregunta clave}
+                    ¿Cuánto le vale a Seaweedexim una reducción de aranceles?
+                \end{alertblock}
+            \end{column}
+        \end{columns}
+
+    \end{frame}
+
+    \begin{frame}{Escenario sin aranceles — Red óptima}
+
+        \begin{columns}[T]
+            \begin{column}{0.56\textwidth}
+                \centering\small
+                \begin{tabular}{lcrr}
+                    \toprule
+                    \textbf{Planta} & \textbf{Estado} & \textbf{M\,kg} & \textbf{Uso} \\
+                    \midrule
+                    Chile   & Abierta & 60,0\,/\,60 & 100,0\% \\
+                    España  & \textbf{Cerrada} &  0,0\,/\,32 &   0,0\% \\
+                    China   & Abierta & 45,8\,/\,60 &  76,3\% \\
+                    Corea   & Abierta & 33,0\,/\,33 & 100,0\% \\
+                    Japón   & Abierta & 66,0\,/\,66 & 100,0\% \\
+                    México  & \textbf{Cerrada} &  0,0\,/\,67 &   0,0\% \\
+                    \bottomrule
+                \end{tabular}
+            \end{column}
+            \begin{column}{0.42\textwidth}
+                \begin{block}{Resumen}
+                    \begin{itemize}
+                        \item \textbf{4 plantas} abiertas, 2 cerradas
+                        \item \textbf{6 líneas} activas
+                        \item Costo: \textbf{2.398,38 M\,USD}
+                        \begin{itemize}\footnotesize
+                            \item CFP: 149,64 \hfill(6,2\%)
+                            \item CFProd: 107,84 \hfill(4,5\%)
+                            \item CVT: 2.140,90 \hfill(89,3\%)
+                        \end{itemize}
+                    \end{itemize}
+                \end{block}
+            \end{column}
+        \end{columns}
+
+        \vfill
+        \footnotesize\textit{China sube del 25,8\% al 76,3\% de uso — la red se consolida
+        hacia los productores más eficientes.}
+
+    \end{frame}
+
+    \begin{frame}{Escenario sin aranceles — Asignación de producción}
+
+        \centering\small
+        \begin{tabular}{lrrrr}
+            \toprule
+            \textbf{Planta} & \textbf{Fertilexum} & \textbf{Beautylexquim} & \textbf{Healthmixerium} & \textbf{Total} \\
+            \midrule
+            Chile   &     -- &    -- & 60,00 &  60,00 \\
+            España  &     -- &    -- &    -- &     -- \\
+            China   &  25,10 &    -- & 20,70 &  45,80 \\
+            Corea   &     -- & 33,00 &    -- &  33,00 \\
+            Japón   &  34,40 & 31,60 &    -- &  66,00 \\
+            México  &     -- &    -- &    -- &     -- \\
+            \midrule
+            \textbf{Demanda total} & 59,50 & 64,60 & 80,70 & 204,80 \\
+            \bottomrule
+        \end{tabular}
+
+        \vfill
+        \normalsize
+        Sin aranceles, la red se especializa: Chile produce \textit{solo} Healthmixerium
+        y Corea \textit{solo} Beautylexquim. Las líneas activas caen de 13 a 6.
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Comparación e impacto}
+
+    \begin{frame}{Impacto de la política arancelaria}
+
+        \centering\small
+        \begin{tabular}{lrrr}
+            \toprule
+            \textbf{Indicador} & \textbf{Base} & \textbf{Sin aranceles} & \textbf{Diferencia} \\
+            \midrule
+            Costo total (M\,USD)        & 2.616,09 & 2.398,38 & \textbf{$-$217,72} \\
+            \quad Costos fijos planta   &   176,04 &   149,64 & $-$26,40 \\
+            \quad Costos fijos producto &   123,32 &   107,84 & $-$15,48 \\
+            \quad Costos variables      & 2.316,73 & 2.140,90 & $-$175,83 \\
+            \midrule
+            Plantas abiertas    & 5       & 4               & $-$1 \\
+            Plantas cerradas    & México  & España + México & $+$1 \\
+            Líneas activas      & 13      & 6               & $-$7 \\
+            \midrule
+            \textbf{Ahorro anual} & -- & \textbf{217,72 M\,USD} & \textbf{8,32\%} \\
+            \bottomrule
+        \end{tabular}
+
+        \vfill
+        \normalsize
+        El \textbf{81\%} del ahorro proviene de menores costos variables ($-$175,83 M\,USD):
+        la red reasigna producción hacia plantas más eficientes sin penalización arancelaria.
+
+    \end{frame}
+
+    \begin{frame}{¿Por qué cierra España sin aranceles?}
+
+        \begin{center}
+            \small\textbf{Costo unitario: Beautylexquim $\rightarrow$ Europa (USD/kg)}
+        \end{center}
+
+        \vspace{0.2cm}
+        \centering\small
+        \begin{tabular}{lcccc}
+            \toprule
+            \textbf{Planta} & \textbf{Costo var.} & \textbf{Transporte} & \textbf{Arancel 46,4\%} & \textbf{Total} \\
+            \midrule
+            España (local)              & 13,70 & 0,79 & --- (local) & \textbf{14,49} \\
+            China \textit{(base)}       & 11,50 & 0,27 & $+$5,46     & \textbf{17,23} \\
+            China \textit{(sin $\tau$)} & 11,50 & 0,27 & ---         & \textbf{11,77} \\
+            \bottomrule
+        \end{tabular}
+
+        \medskip
+        \begin{columns}[T]
+            \begin{column}{0.48\textwidth}
+                \begin{block}{Con aranceles}
+                    España (14,49) $<$ China (17,23)\\[0.2cm]
+                    $\Rightarrow$ España es competitiva para Europa
+                \end{block}
+            \end{column}
+            \begin{column}{0.48\textwidth}
+                \begin{alertblock}{Sin aranceles}
+                    China (11,77) $<$ España (14,49)\\[0.2cm]
+                    $\Rightarrow$ España cierra; China la reemplaza
+                \end{alertblock}
+            \end{column}
+        \end{columns}
+
+        \vfill
+        \footnotesize\textit{El mismo análisis aplica a Fertilexum y Healthmixerium.
+        China domina los tres productos al eliminar el arancel.}
+
+    \end{frame}
+
+    % ──────────────────────────────────────────────────────────
+    \section{Recomendaciones}
+
+    \begin{frame}{Recomendaciones estratégicas}
+
+        \begin{enumerate}
+            \setlength\itemsep{0.3cm}
+            \item \textbf{Cerrar la planta de México.}\\
+                  \small Costos variables más altos del sistema.
+                  El cierre no compromete la demanda y reduce costos fijos.
+
+            \item \textbf{Monitorear el arancel europeo (actualmente 46,4\%).}\\
+                  \small Es la variable crítica que sostiene la operación de España.
+                  Definir un umbral de cierre ante reducción de aranceles.
+
+            \item \textbf{Si los aranceles caen, cerrar España y reasignar a China y Japón.}\\
+                  \small Ahorro potencial de \textbf{217,72 M\,USD anuales} (8,32\%).
+                  China tiene capacidad disponible para absorber el volumen europeo.
+
+            \item \textbf{Resolver la capacidad ociosa de China (25,8\% en escenario base).}\\
+                  \small Evaluar renegociación de costos fijos o expansión
+                  hacia Asia\,01 (tarifa 9,7\%).
+        \end{enumerate}
+
+    \end{frame}
+
+    \QApage
+
+\end{document}

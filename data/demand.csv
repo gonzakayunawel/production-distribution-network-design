@@ -1,0 +1,19 @@
+region_id,region_name,product_id,demand_million_kg
+America_Latina,América Latina,Fertilexum,10.9
+America_Latina,América Latina,Beautylexquim,16.2
+America_Latina,América Latina,Healthmixerium,12.1
+Europa,Europa,Fertilexum,5.7
+Europa,Europa,Beautylexquim,16.8
+Europa,Europa,Healthmixerium,7.8
+Asia_01,Asia 01,Fertilexum,6.6
+Asia_01,Asia 01,Beautylexquim,11.5
+Asia_01,Asia 01,Healthmixerium,7.6
+Asia_02,Asia 02,Fertilexum,6.0
+Asia_02,Asia 02,Beautylexquim,15.3
+Asia_02,Asia 02,Healthmixerium,13.2
+Japon,Japón,Fertilexum,16.3
+Japon,Japón,Beautylexquim,2.9
+Japon,Japón,Healthmixerium,19.9
+America_Norte,América del Norte,Fertilexum,14.0
+America_Norte,América del Norte,Beautylexquim,1.9
+America_Norte,América del Norte,Healthmixerium,20.1

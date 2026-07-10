@@ -1,0 +1,7 @@
+region_id,region_name,tariff_rate_decimal,tariff_rate_percent
+America_Latina,América Latina,0.514,51.4
+Europa,Europa,0.464,46.400000000000006
+Asia_01,Asia 01,0.097,9.700000000000001
+Asia_02,Asia 02,0.177,17.7
+Japon,Japón,0.278,27.800000000000004
+America_Norte,América del Norte,0.055,5.5

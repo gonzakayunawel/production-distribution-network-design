@@ -1,0 +1,37 @@
+plant_id,plant_name,region_id,region_name,transport_cost_usd_per_kg
+Chile,Chile,America_Latina,América Latina,0.87
+Chile,Chile,Europa,Europa,0.7
+Chile,Chile,Asia_01,Asia 01,0.17
+Chile,Chile,Asia_02,Asia 02,0.73
+Chile,Chile,Japon,Japón,0.56
+Chile,Chile,America_Norte,América del Norte,0.13
+Espana,España,America_Latina,América Latina,0.35
+Espana,España,Europa,Europa,0.79
+Espana,España,Asia_01,Asia 01,0.37
+Espana,España,Asia_02,Asia 02,0.47
+Espana,España,Japon,Japón,0.24
+Espana,España,America_Norte,América del Norte,0.37
+China,China,America_Latina,América Latina,0.7
+China,China,Europa,Europa,0.27
+China,China,Asia_01,Asia 01,0.59
+China,China,Asia_02,Asia 02,0.53
+China,China,Japon,Japón,0.2
+China,China,America_Norte,América del Norte,0.44
+Corea,Corea,America_Latina,América Latina,0.9
+Corea,Corea,Europa,Europa,0.24
+Corea,Corea,Asia_01,Asia 01,0.11
+Corea,Corea,Asia_02,Asia 02,0.46
+Corea,Corea,Japon,Japón,0.48
+Corea,Corea,America_Norte,América del Norte,0.44
+Japon,Japón,America_Latina,América Latina,0.75
+Japon,Japón,Europa,Europa,0.71
+Japon,Japón,Asia_01,Asia 01,0.39
+Japon,Japón,Asia_02,Asia 02,0.16
+Japon,Japón,Japon,Japón,0.62
+Japon,Japón,America_Norte,América del Norte,0.87
+Mexico,México,America_Latina,América Latina,0.43
+Mexico,México,Europa,Europa,0.42
+Mexico,México,Asia_01,Asia 01,0.83
+Mexico,México,Asia_02,Asia 02,0.49
+Mexico,México,Japon,Japón,0.4
+Mexico,México,America_Norte,América del Norte,0.68
