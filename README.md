@@ -36,7 +36,7 @@ on the 46.4% European tariff.
 
 ```
 ├── models/
-│   └── modelo_proyecto_final_logistica.py   # MILP model, both scenarios + comparison
+│   └── network_design.py                    # MILP model, both scenarios + comparison
 ├── data/                                    # All model inputs as CSV
 │   ├── plants.csv                           # Capacities, fixed costs, home regions
 │   ├── products.csv / regions.csv           # Index sets
@@ -60,7 +60,7 @@ With [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync
-uv run python models/modelo_proyecto_final_logistica.py
+uv run python models/network_design.py
 ```
 
 Or with pip:
@@ -68,7 +68,7 @@ Or with pip:
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install gurobipy pandas
-python models/modelo_proyecto_final_logistica.py
+python models/network_design.py
 ```
 
 The script prints, for each scenario, the optimal cost breakdown, plant open/close
